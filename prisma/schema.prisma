@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Sucursal {
+  id        Int      @id @default(autoincrement())
+  name      String
+  estatus    Boolean  @default(false)
+  
+  empleado  Empleado[]
+  usuarios  Usuario[]
+}
+
+model Empleado {
+  id Int @id @default(autoincrement())
+  nombre String
+  puesto String
+  estatus Boolean @default(false)
+  
+  sucursalId Int
+  sucursal Sucursal  @relation(fields: [sucursalId], references: [id], onDelete: Cascade)
+
+  trabajo Trabajo[]
+}
+
+model Trabajo {
+  id Int @id @default(autoincrement())
+  fechaInicio DateTime @default(now())
+  fechaFin DateTime?
+  estatus Boolean @default(false)
+  ot Int
+  
+  empleadoId Int
+  empleado Empleado  @relation(fields: [empleadoId], references: [id], onDelete: Cascade)
+
+  detalleTrabajo DetallesTrabajo[]
+
+  clienteId Int
+  cliente Cliente  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+model DetallesTrabajo {
+  id Int @id @default(autoincrement())
+  comentarios String
+  fecha DateTime @default(now())
+
+  trabajoId Int
+  trabajo Trabajo  @relation(fields: [trabajoId], references: [id], onDelete: Cascade)
+
+  tipoTrabajoId Int?
+  tipoTrabajo TipoTrabajo?  @relation(fields: [tipoTrabajoId], references: [id], onDelete: Cascade)
+}
+
+model TipoTrabajo {
+  id Int @id @default(autoincrement())
+  nombre String
+  tiempoEstimado Float
+  estatus Boolean @default(false)
+
+  detallesTrabajo DetallesTrabajo[]
+}
+
+model Cliente {
+  id Int @id @default(autoincrement())
+  nombre String
+  direccion String
+  telefono String
+  estatus Boolean @default(false)
+
+  trabajo Trabajo[]
+}
+
+enum Rol {
+  ADMIN
+  USUARIO
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  usuario   String   @unique
+  password  String
+  rol       Rol      @default(USUARIO)
+  
+  sucursalId Int?
+  sucursal  Sucursal? @relation(fields: [sucursalId], references: [id])
+
+  estatus    Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
